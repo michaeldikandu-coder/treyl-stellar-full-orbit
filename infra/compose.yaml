@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: treyl
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - wallet:/var/lib/postgresql/data
+      - ../apps/api/migrations:/docker-entrypoint-initdb.d:ro
+volumes:
+  wallet:

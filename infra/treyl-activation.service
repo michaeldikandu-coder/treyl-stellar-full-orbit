@@ -1,0 +1,22 @@
+[Unit]
+Description=Treyl automatic Stellar activations
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=treyl-activation
+WorkingDirectory=/opt/treyl
+EnvironmentFile=/etc/treyl/activation.env
+ExecStart=/opt/treyl/treyl-api activation-worker
+Restart=on-failure
+RestartSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+LimitCORE=0
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+[package]
+name = "treyl"
+edition = "2024"
+[addresses]
+treyl = "0x0"

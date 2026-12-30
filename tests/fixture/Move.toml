@@ -1,0 +1,5 @@
+[package]
+name="fixture"
+edition="2024"
+[addresses]
+fixture="0x0"

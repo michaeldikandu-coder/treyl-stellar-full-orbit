@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info: {title: Treyl, version: 1.0.0}
+paths:
+  /api/v1/health:
+    get:
+      responses:
+        '200': {description: Ready}
+        '503': {description: Database unavailable}
+  /api/v1/receipts/{digest}:
+    get:
+      parameters:
+        - {name: includeSui, in: query, schema: {type: boolean, default: false}}
+        - {name: digest, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Verified direct USDC transfer or self-funded SUI transfer when includeSui is true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [Digest, Sender, Recipient, Amount, Timestamp, Asset]
+                properties:
+                  Digest: {type: string}
+                  Sender: {type: string}
+                  Recipient: {type: string}
+                  Timestamp: {type: string, format: date-time}
+                  Asset: {type: string, enum: [USDC, SUI]}
+                  Amount: {type: string, description: Integer micro-USDC or MIST according to Asset}
+        '400': {description: Invalid digest}
+        '404': {description: Unverified}
+        '502': {description: Network unavailable}
+  /api/v1/activity/{address}:
+    get:
+      parameters:
+        - {name: includeSui, in: query, schema: {type: boolean, default: false}}
+        - {name: before, in: query, schema: {type: string, maxLength: 2048}}
+        - {name: address, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Verified transfers from a page of up to 30 affected transactions
+          headers:
+            X-Activity-Before:
+              description: Pass as before for the next older page, even if no transfers matched
+              schema: {type: string}
+            X-Activity-Oldest:
+              description: Earliest transaction time on this page when further pages exist
+              schema: {type: string, format: date-time}
+        '400': {description: Invalid address or cursor}
+        '502': {description: Verification unavailable}
+  /api/v1/cards/receipts/{id}:
+    get:
+      summary: Verify a Treyl Card Mainnet receipt and merchant USDC credit
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: 'Verified receipt, Mainnet chain, asset, package and transaction digest. Match Invoice, Merchant and Amount in micro-USDC against the merchant order before fulfilment.'}
+        '400': {description: Invalid receipt ID}
+        '404': {description: No matching payment}
+        '502': {description: Chain validation unavailable}
+        '503': {description: Mainnet package not configured}
+  /api/v1/mainnet/balance:
+    post:
+      summary: Read public balances for Stellar Mainnet or Base Mainnet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [network, address]
+              properties:
+                network: {type: string, enum: [Stellar Mainnet, Base Mainnet]}
+                address: {type: string}
+      responses:
+        '200':
+          description: Native balance in stroops or wei and USDC in integer micro-units
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [network, address, active, native, micros]
+                properties:
+                  network: {type: string}
+                  address: {type: string}
+                  active: {type: boolean}
+                  native: {type: string}
+                  micros: {type: [string, 'null'], description: Null without an authorized Stellar USDC trustline}
+        '400': {description: Invalid network or address}
+        '503': {description: Network unavailable or network identity mismatch}

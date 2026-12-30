@@ -1,0 +1,7 @@
+# Direct USDC review, 28 December 2026
+
+Phase 1 changes new naira orders to request USDC on Sui at the wallet authenticated by the bank session. Stored instructions must match the requested destination. A delivery webhook alone leaves the order awaiting verification. Opening Add money checks the provider order and the Sui transaction for successful effects, exact net amount and destination. Legacy merchant deliveries and verified Stellar fallbacks still require manual reconciliation. There is no automatic forwarding of existing funds.
+
+Eligible USDC sends use the zero gas transfer builder. Smaller sends below 0.01 USDC keep the paid route. Receive shows a network-specific QR. Verified deposits and quick swaps offer Send and Cash out with the amount carried forward. Cash out still converts to Stellar USDC and requires spendable XLM and separate approval. Other swap pairs remain quotes.
+
+The isolated PostgreSQL suite passed with mocked provider and chain responses including wrong recipient, verified delivery and repeated lookup. Reduced-motion Playwright runs at 390 and 1440 pixels passed with virtual passkeys and keyboard navigation. Inspected captures under evidence/2026-12-27/direct-usdc for verified deposit, Send, Receive, Cash out and fallback. External wallet balance requests were blocked so the captures show unavailable balances. No live orders, real transfers, physical device testing or deployment. Provider responses, bridge acceptance of address balances and zero gas eligibility still need live validation before rollout.

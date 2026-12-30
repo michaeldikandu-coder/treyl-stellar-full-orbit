@@ -1,0 +1,30 @@
+# Treyl reliability changes · 27 December 2026
+
+Local implementation against eedcf7e. No production database, scheduler, RPC configuration or deployment was changed. Tests used isolated PostgreSQL and synthetic chain data. Existing network identifiers are unchanged. The current wallet code targets Mainnet. Do not use it to sign live transactions during validation.
+
+## Phase 1
+
+- Run `make migrate` against an isolated staging database before starting the new API. Supply DATABASE_URL through the process environment. This explicit migration creates the receipt cache, Base discovery table, bank and activation schema and indexes under a transaction and advisory lock. It can run twice. Production rollout requires separate approval and a verified backup. Check locks and migration duration on representative data.
+- Use `GET /api/v1/live` for process liveness. Both `/api/v1/health` and `/api/v1/ready` return 503 on missing or unreachable storage or missing required relations. They do not check RPC or email availability. The Go API starts without database schema writes. Optional receipt cache writes share a 300 ms budget per activity response.
+- Ship browser and API together. Old reservation calls fail closed. New clients obtain a two-minute hold, sign locally and require an owner-bound, single-use commit before submission. Uncommitted holds are reclaimed on the next successful reservation. Existing checking and paid rows are retained. Do not roll back to a server that ignores held inventory while holds are outstanding.
+- Manual activation scans claim up to three checking and three paid orders using row locks and short leases. Outside Vercel a configured manual treasury polls once per minute even with email off. On Vercel an external scheduler must call the existing protected GET /api/v1/activation/notifications endpoint with its bearer credential. Never expose this credential to the browser. Verify the schedule and notification delivery separately. Scans never authorize payouts.
+- An interruption after commit, including a lost commit response before broadcast, can still leave an ambiguous order. The passkey-authenticated manual treasury view lists up to 25 unresolved payments older than 15 minutes when no verified payout is offered. Inspect the digest and reconcile with authoritative chain data. A missing transaction or elapsed time alone cannot release the reservation. No forced cancellation, automatic refund or payout was added.
+
+## Phase 2
+
+- The Go service accepts optional operator-controlled HTTPS primaries in TREYL_SUI_GRAPHQL for receipt, activity, card and activation verification, TREYL_HORIZON for native Stellar account reads and TREYL_BASE_RPC for Base balances and history hints. Each read path checks the expected network and retains the existing endpoint as fallback. Use independent providers to gain redundancy. Existing Sui browser gRPC and Stellar transaction submission paths are unchanged.
+- NEXT_PUBLIC_BASE_RPC is an optional browser-visible HTTPS endpoint for Base. Never put private credentials there. The browser selects a chain-checked endpoint before review or verification and keeps submission on the chosen provider. A failure during a send requires receipt reconciliation. No automatic rebroadcast.
+- Quotes share one refresh per asset per process. Readers with valid cached data avoid waiting. Successful public quote responses request 15 seconds of edge caching and 20 seconds of stale revalidation within the display age limit. Check actual cache hits on the hosting platform using the [Vercel response header documentation](https://vercel.com/docs/caching/cache-control-headers). No wallet responses use this shared policy.
+- The Activity screen discovers up to five supported direct withdrawals per chain from 25 recent candidates, merges local records by network and hash, and verifies receipts independently. Stellar uses account transactions. For Base, TREYL_BASE_INDEXER optionally points to a Blockscout-compatible root before /api/v2. Without that indexer, or on lookup failure, PostgreSQL provides public transaction hints. Existing Base records become discoverable after a device holding them rechecks receipts and successfully posts the hash. No historical backfill is guaranteed for a lost device. No secrets, signed envelopes or client status flags are required by the cache. Treat cached records only as discovery hints.
+- Before opening to traffic, check per-provider limits, database write volume and abuse controls for the public discovery endpoint. Test cache retention, peak load, alert backlog and recovery in staging. Phase 3 monitoring and backup infrastructure remain outside these changes.
+
+## Evidence
+
+- make test passed with 20 Node tests, strict TypeScript and Go tests. A separate socket-only PostgreSQL 14 run passed with 66.0% Go statement coverage. The CI workflow now provisions PostgreSQL 17. Hosted CI has not run here.
+- Synthetic tests covered rejected and expired holds, duplicate commit rejection, ambiguous order retention, payment verification, duplicate payout prevention, schema readiness, repeated migrations, wrong-chain failover, simultaneous quote readers, Base discovery and ignoring client-supplied amounts.
+- Playwright used a virtual authenticator, mocked services, blocked external requests and reduced motion. Inspected mobile and desktop captures in evidence/2026-12-27/phase-check/history-390.png and history-1440.png. Verified keyboard navigation, partial history retry and viewport fit. Captures are local and ignored by Git.
+- The final production build, Go vet and git diff --check passed. Chromium warned that the passkey creation options omit a default algorithm identifier. Virtual passkey creation succeeded on both viewport sizes. Real-device compatibility remains unverified.
+
+### Activity follow-up · 27 December 2026
+
+Removed the locked withdrawal history prompt. make test passed. Inspected mocked keyboard and reduced-motion Playwright captures at 390 and 1440 px in evidence/2026-12-27/no-unlock. Both showed transfers without the prompt. Physical devices remain untested.

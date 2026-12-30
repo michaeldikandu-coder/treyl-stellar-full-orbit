@@ -1,0 +1,34 @@
+{
+  "private": true,
+  "name": "@treyl/ui",
+  "type": "module",
+  "dependencies": {
+    "qrcode.react": "latest",
+    "jsqr": "1.4.0",
+    "react": "latest",
+    "motion": "latest",
+    "lucide-react": "latest",
+    "@treyl/chain": "workspace:*",
+    "@treyl/sdk": "workspace:*"
+  },
+  "exports": {
+    ".": "./index.tsx",
+    "./Landing": "./Landing.tsx",
+    "./MainnetWallets": "./MainnetWallets.tsx",
+    "./TreasuryAlerts": "./TreasuryAlerts.tsx",
+    "./TransferResult": "./TransferResult.tsx",
+    "./Activity": "./Activity.tsx",
+    "./SendForm": "./SendForm.tsx",
+    "./Swap": "./Swap.tsx",
+    "./GiftCards": "./GiftCards.tsx",
+    "./Exchange": "./Exchange.tsx",
+    "./CashOut": "./CashOut.tsx",
+    "./CoinPayout": "./CoinPayout.tsx",
+    "./CashSource": "./CashSource.tsx",
+    "./BankAccess": "./BankAccess.tsx",
+    "./Scan": "./Scan.tsx",
+    "./PoolPublisher": "./PoolPublisher.tsx",
+    "./Portfolio": "./Portfolio.tsx",
+    "./BankPicker": "./BankPicker.tsx"
+  }
+}

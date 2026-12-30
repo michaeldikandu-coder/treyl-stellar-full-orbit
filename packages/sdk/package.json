@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "name": "@treyl/sdk",
+  "type": "module",
+  "dependencies": {},
+  "exports": "./index.ts"
+}

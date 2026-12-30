@@ -1,0 +1,17 @@
+node_modules/
+.tools/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+tests/fixture/build/
+contracts/sui/build/
+
+contracts/card/build/
+
+# Local credentials and browser captures
+.aws/
+.codex/
+.agents/
+evidence/

@@ -1,0 +1,25 @@
+{
+  "private": true,
+  "name": "@treyl/web",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "latest",
+    "@mysten/sui": "latest",
+    "@radix-ui/react-dialog": "latest",
+    "@tailwindcss/postcss": "latest",
+    "@treyl/chain": "workspace:*",
+    "@treyl/sdk": "workspace:*",
+    "@treyl/ui": "workspace:*",
+    "lucide-react": "latest",
+    "motion": "latest",
+    "next": "latest",
+    "qrcode.react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "tailwindcss": "latest"
+  },
+  "scripts": {
+    "dev": "next dev --webpack -H 127.0.0.1 -p 3200",
+    "build": "next build --webpack"
+  }
+}

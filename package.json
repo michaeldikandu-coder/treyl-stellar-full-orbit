@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "name": "@treyl/treyl",
+  "type": "module",
+  "dependencies": {
+    "typescript": "latest",
+    "@types/node": "22",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "playwright": "latest",
+    "prettier": "latest"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "dev": "pnpm --dir apps/web dev",
+    "build": "pnpm --dir apps/web build",
+    "test": "tsc -p apps/web && node tests/transfer.test.ts"
+  }
+}
