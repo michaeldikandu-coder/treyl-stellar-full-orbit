@@ -13,7 +13,13 @@ Treyl is an everyday stablecoin wallet and payments application for individuals 
 
 This is a cleaned source snapshot, derived from the Dec 28, 2026 project revision for Full Orbit. No private Git history, customer records, environment files, private keys or provider credentials are included. Merchant gift-card images have been excluded and replaced with the existing generic icon. No production system was changed. The project was actively developed during the hackathon window; only new work during that window should be scored.
 
-**On-chain evidence:** independent verification of a Treyl-originated Stellar transaction is pending. Previous tests used simulated provider/chain responses and virtual passkeys. These are not on-chain transaction proofs. Never treat a demo balance, screenshot, mocked receipt or third-party transaction as evidence of a Treyl transfer.
+**On-chain evidence — Stellar public network:** Michael Dikandu supplied the following transaction as a transfer initiated through Treyl. The public ledger explorer independently reports a successful payment of **1.6884 Circle USDC**, processed on December 28, 2026 at 18:24:59 UTC (ledger 66238162), during the Full Orbit submission period.
+
+- [View verified transaction on StellarExpert](https://stellar.expert/explorer/public/tx/d7cbd04aeaa2885eca745c320fd96047a1d6839e0f18ab4a65c20ba6c5baab41)
+- Transaction hash: `d7cbd04aeaa2885eca745c320fd96047a1d6839e0f18ab4a65c20ba6c5baab41`
+- Network: Stellar mainnet; recorded fee: 0.00001 XLM.
+
+This proves the on-chain USDC transfer, not a completed bank cash-out, gift-card delivery, or every advertised feature. Prior unit and browser tests included simulated provider/chain responses and virtual passkeys. A mock receipt is not on-chain evidence.
 
 ## How to run locally
 
